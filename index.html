@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>그림책 활동지: 그림책 제목</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Gamja+Flower&family=Noto+Sans+KR:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        /* 
+         * Stylish Picture Book Activity Sheet Theme
+         * Font: 'Noto Sans KR' (Clean & Clear)
+         * Colors: Pastel tones, paper texture background
+         */
+        :root {
+            --bg-color: #fdfbf7;
+            --paper-color: #ffffff;
+            --accent-color: #FF9AA2;
+            /* Soft Coral */
+            --sub-accent: #B5EAD7;
+            /* Soft Mint */
+            --text-color: #333333;
+            --line-color: #e0e0e0;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            --border-radius: 12px;
+            --font-main: 'Noto Sans KR', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-main);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .sheet-container {
+            width: 210mm;
+            /* A4 Width */
+            min-height: 297mm;
+            /* A4 Height */
+            background-color: var(--paper-color);
+            padding: 20px;
+            /* Optimized for A4 content fit */
+            box-sizing: border-box;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            position: relative;
+            background-image: radial-gradient(#f0f0f0 1px, transparent 1px);
+            background-size: 20px 20px;
+            border-radius: 2px;
+            overflow: hidden;
+            /* Ensure content doesn't spill over in preview */
+        }
+
+        /* Decoration: Washi Tape effect */
+        .washi-tape {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-2deg);
+            width: 150px;
+            height: 35px;
+            background-color: var(--sub-accent);
+            opacity: 0.8;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 15px;
+            border-bottom: 3px double var(--sub-accent);
+            padding-bottom: 10px;
+            position: relative;
+        }
+
+        .title-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin: 10px 0;
+        }
+
+        .title-icon {
+            width: 80px;
+            height: 60px;
+            /* border: 2px dashed var(--sub-accent); removed border for clean look */
+        }
+
+        h1.title {
+            font-family: var(--font-main);
+            font-weight: 700;
+            font-size: 2.2rem;
+            color: var(--accent-color);
+            margin: 0;
+            text-shadow: 1px 1px 0px rgba(0, 0, 0, 0.1);
+            border-bottom: 2px solid var(--accent-color);
+            /* Underline added */
+            display: inline-block;
+            padding-bottom: 5px;
+            min-width: 50%;
+        }
+
+        .book-meta {
+            font-family: var(--font-main);
+            font-size: 1.1rem;
+            color: #555;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .meta-item {
+            background: #fff;
+            padding: 8px 15px;
+            border-radius: 6px;
+            border-bottom: 1px solid var(--sub-accent);
+            /* Underline style for fields */
+            font-weight: 500;
+            min-width: 150px;
+            /* Expanded width */
+            text-align: left;
+        }
+
+        .rating-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 10px;
+            gap: 10px;
+        }
+
+        .rating-stars {
+            display: flex;
+            gap: 5px;
+            cursor: pointer;
+        }
+
+        .star-icon {
+            width: 32px;
+            height: 32px;
+            fill: #e0e0e0;
+            /* Default empty color */
+            transition: fill 0.2s;
+        }
+
+        .star-icon.active {
+            fill: var(--star-color, #FFd700);
+        }
+
+        /* Color Picker for Stars */
+        #starColorShape {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid #ddd;
+            cursor: pointer;
+            background-color: #FFd700;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #starColorInput {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            width: 50px;
+            height: 50px;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        /* Sections */
+        section {
+            margin-bottom: 15px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: var(--border-radius);
+            padding: 10px;
+            border: 1px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        section:hover {
+            border-color: var(--sub-accent);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        h2.section-title {
+            font-family: var(--font-main);
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: #444;
+            margin-top: 0;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-left: 4px solid var(--accent-color);
+            padding-left: 10px;
+        }
+
+        .content-box {
+            font-family: var(--font-main);
+            font-size: 1.1rem;
+            line-height: 1.6;
+            background-image: linear-gradient(transparent 95%, var(--line-color) 95%);
+            background-size: 100% 30px;
+            /* Aligns with line-height somewhat, adjusted for visual */
+            padding: 0 10px;
+            /* Remove top padding to align first line */
+            padding-top: 8px;
+            /* Fine tune first line alignment */
+            min-height: 60px;
+            color: #333;
+        }
+
+        .reflection-q {
+            background-color: #effcf6;
+            padding: 10px;
+            border-radius: 12px;
+            font-family: var(--font-main);
+            color: #2c3e50;
+            font-weight: 500;
+            margin-bottom: 10px;
+            border: 1px solid var(--sub-accent);
+            display: flex;
+            gap: 10px;
+            min-height: 30px;
+            /* Ensure space when empty */
+            align-items: center;
+        }
+
+        .q-mark {
+            color: var(--accent-color);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        /* Keywords */
+        .keywords {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .keyword {
+            background-color: #fff0f1;
+            color: #ff6b6b;
+            /* Vivid Red/Pink */
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-family: var(--font-main);
+            font-size: 1.1rem;
+            /* Slightly larger */
+            font-weight: 800;
+            /* Bolder */
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            flex-grow: 1;
+            /* Expand width */
+            text-align: center;
+            border-bottom: 2px solid #ff6b6b;
+            /* Stronger border */
+            text-shadow: 1px 1px 0px rgba(255, 255, 255, 0.8);
+        }
+
+        /* Quote Section */
+        .quote-container {
+            position: relative;
+        }
+
+        .rich-text-toolbar {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 8px;
+            background: #fff;
+            padding: 5px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            position: absolute;
+            top: -45px;
+            left: 0;
+            width: 100%;
+            box-sizing: border-box;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s;
+            z-index: 20;
+        }
+
+        .quote-box:focus-within+.rich-text-toolbar,
+        .rich-text-toolbar:hover {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .rt-btn {
+            background: #fdfbf7;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 4px 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-family: var(--font-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 30px;
+        }
+
+        .rt-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .quote-box {
+            text-align: center;
+            font-style: italic;
+            position: relative;
+            padding: 15px;
+            background-color: #fdf6e3;
+            border-radius: 8px;
+            font-weight: 500;
+            /* Adjust line height alignment for handwritten text feel */
+            line-height: 1.8;
+            padding-top: 10px;
+            outline: none;
+            min-height: 70px;
+        }
+
+
+
+        /* Footer */
+        footer {
+            margin-top: 20px;
+            text-align: right;
+            /* Changed to use flex container properly */
+            align-items: center;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+            font-family: var(--font-main);
+            color: #bbb;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            /* Space out page number and credit */
+        }
+
+        .page-num::before {
+            content: 'Page. ';
+            margin-right: 5px;
+        }
+
+        .page-line {
+            display: inline-block;
+            width: 50px;
+            border-bottom: 1px solid #bbb;
+        }
+
+        /* Print Button (Hide in Print) */
+        .actions {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-family: var(--font-main);
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255, 154, 162, 0.4);
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        @media print {
+            body {
+                background: none;
+                padding: 0;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .sheet-container {
+                box-shadow: none;
+                width: 100%;
+                min-height: 100vh;
+            }
+
+            .actions {
+                display: none;
+            }
+        }
+
+        /* Editable Placeholder Style */
+        [contenteditable="true"] {
+            outline: none;
+            /* Remove default focus outline */
+            cursor: text;
+            min-width: 50px;
+            display: inline-block;
+        }
+
+        [contenteditable="true"]:focus {
+            background-color: rgba(255, 154, 162, 0.1);
+            /* Subtle highlight on focus */
+            border-radius: 4px;
+        }
+
+        .placeholder {
+            color: #aaa;
+            font-style: italic;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sheet-container" id="capture">
+        <div class="washi-tape"></div>
+
+        <header>
+            <div class="title-container">
+                <h1 class="title" contenteditable="true" data-placeholder="그림책 제목">그림책 제목</h1> <!-- Title Underline -->
+                <!-- SVG Illustration: Clean Open Book -->
+                <svg width="80" height="60" viewBox="0 0 120 90" class="title-icon"
+                    style="border: none; border-radius: 0;">
+                    <defs>
+                        <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+                            <feGaussianBlur in="SourceAlpha" stdDeviation="2" />
+                            <feOffset dx="1" dy="2" result="offsetblur" />
+                            <feComponentTransfer>
+                                <feFuncA type="linear" slope="0.3" />
+                            </feComponentTransfer>
+                            <feMerge>
+                                <feMergeNode />
+                                <feMergeNode in="SourceGraphic" />
+                            </feMerge>
+                        </filter>
+                    </defs>
+                    <!-- Book Cover/Base -->
+                    <path d="M10,80 Q30,85 60,80 Q90,85 110,80 L110,25 Q90,30 60,25 Q30,30 10,25 Z" fill="#FF9AA2"
+                        stroke="#e0e0e0" stroke-width="1" />
+
+                    <!-- Left Pages -->
+                    <path d="M12,78 Q32,83 60,78 V28 Q32,33 12,28 Z" fill="#fdfbf7" stroke="#dacccb"
+                        stroke-width="0.5" />
+                    <path d="M14,76 Q34,81 60,76 V30 Q34,35 14,30 Z" fill="#ffffff" />
+
+                    <!-- Right Pages -->
+                    <path d="M60,78 Q88,83 108,78 V28 Q88,33 60,28 Z" fill="#fdfbf7" stroke="#dacccb"
+                        stroke-width="0.5" />
+                    <path d="M60,76 Q88,81 106,76 V30 Q88,35 60,30 Z" fill="#ffffff" />
+
+                    <!-- Center Fold -->
+                    <line x1="60" y1="25" x2="60" y2="80" stroke="#ddd" stroke-width="1" />
+
+                    <!-- Cute details: tiny sprout or heart on page -->
+                    <path d="M80,50 Q85,45 90,50 Q95,55 80,65 Q65,55 70,50 Q75,45 80,50" fill="#FF9AA2" opacity="0.6"
+                        transform="rotate(10 80 55)" />
+                    <path d="M30,55 Q30,45 35,40" stroke="#B5EAD7" stroke-width="2" fill="none" />
+                    <circle cx="35" cy="40" r="3" fill="#B5EAD7" />
+                </svg>
+            </div>
+            <div class="book-meta">
+                <div class="meta-item">✍ 작가: <span contenteditable="true" data-placeholder="작가명(글/그림)">작가명(글/그림)</span>
+                </div>
+                <div class="meta-item" style="min-width: 200px;">🏢 출판사: <span contenteditable="true"
+                        data-placeholder="출판사명">출판사명</span></div>
+                <div class="meta-item" style="min-width: 120px;">📅 날짜: <span contenteditable="true"
+                        data-placeholder="2026-02-15">2026-02-15</span></div>
+            </div>
+            <div class="rating-wrapper">
+                <div class="rating-stars" id="starContainer">
+                    <!-- SVG Stars injected by JS -->
+                </div>
+                <div id="starColorShape" title="별 색상 변경">
+                    <input type="color" id="starColorInput" value="#FFd700">
+                </div>
+            </div>
+        </header>
+
+        <section>
+            <h2 class="section-title">마음의 키워드</h2>
+            <div class="keywords">
+                <span class="keyword" contenteditable="true" data-placeholder="#키워드1">#키워드1</span>
+                <span class="keyword" contenteditable="true" data-placeholder="#키워드2">#키워드2</span>
+                <span class="keyword" contenteditable="true" data-placeholder="#키워드3">#키워드3</span>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">인상 깊은 문장</h2>
+            <div class="quote-container">
+                <div class="quote-box" contenteditable="true" data-placeholder="여기에 잊고 싶지 않은 문장을 정성껏 옮겨 적으세요.">
+                    여기에 잊고 싶지 않은 문장을 정성껏 옮겨 적으세요.
+                </div>
+                <div class="rich-text-toolbar">
+                    <button class="rt-btn" onclick="document.execCommand('fontName',false,'Noto Sans KR')" title="기본 서체"
+                        style="font-family: 'Noto Sans KR'; font-weight: bold;">T</button>
+                    <button class="rt-btn" onclick="document.execCommand('fontName',false,'Gamja Flower')" title="손글씨체"
+                        style="font-family: 'Gamja Flower'; font-size: 1.1rem;">T</button>
+                    <div style="border-left:1px solid #ddd; margin: 0 5px;"></div>
+                    <button class="rt-btn" onclick="document.execCommand('bold',false,null)"
+                        title="굵게"><b>B</b></button>
+                    <button class="rt-btn" onclick="document.execCommand('italic',false,null)"
+                        title="기울임"><i>I</i></button>
+                    <button class="rt-btn" onclick="document.execCommand('underline',false,null)"
+                        title="밑줄"><u>U</u></button>
+                    <div style="border-left:1px solid #ddd; margin: 0 5px;"></div>
+                    <button class="rt-btn" onclick="document.execCommand('fontSize',false,'3')"
+                        title="글자 크기: 보통">A</button>
+                    <button class="rt-btn" onclick="document.execCommand('fontSize',false,'5')"
+                        title="글자 크기: 크게">A+</button>
+                    <div style="border-left:1px solid #ddd; margin: 0 5px;"></div>
+                    <input type="color" id="quoteColorPicker" title="글자 색상"
+                        onchange="document.execCommand('foreColor',false,this.value)"
+                        style="border:none; width:30px; height:30px; cursor:pointer;">
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">생각 마중물</h2>
+            <div class="reflection-q">
+                <span class="q-mark">Q.</span>
+                <span contenteditable="true" data-placeholder="질문을 입력하세요.">질문을 입력하세요.</span>
+            </div>
+            <div class="content-box">
+                <span style="color: var(--accent-color); font-weight: bold; margin-right: 10px;">A.</span>
+                <span contenteditable="true" data-placeholder="답변을 입력하세요." style="width: 90%; display:inline-block;">답변을
+                    입력하세요.</span>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">나의 이야기 Review</h2>
+            <div class="content-box" contenteditable="true" data-placeholder="책을 덮은 뒤 밀려오는 감정을 자유롭게 써보세요.">
+                책을 덮은 뒤 밀려오는 감정을 자유롭게 써보세요.<br><br><br>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">추천합니다</h2>
+            <div class="content-box" style="min-height: 40px;" contenteditable="true"
+                data-placeholder="💌 이 책이 꼭 필요한 누군가에게 마음을 전해보세요.">
+                💌 이 책이 꼭 필요한 누군가에게 마음을 전해보세요.
+            </div>
+        </section>
+
+        <footer>
+            <div class="page-num">
+                <span class="page-line" contenteditable="true"></span> <!-- Page underline -->
+            </div>
+            <div>
+                Designed by 퐁빠그
+            </div>
+        </footer>
+    </div>
+
+    <div class="actions">
+        <button class="btn" onclick="window.print()">🖨 인쇄하기</button>
+        <button class="btn" onclick="downloadPDF()">📥 PDF 저장</button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Interactive Stars Logic ---
+            const starContainer = document.getElementById('starContainer');
+            const colorInput = document.getElementById('starColorInput');
+            const colorShape = document.getElementById('starColorShape');
+            let currentRating = 5;
+
+            // Render SVG stars
+            function renderStars() {
+                starContainer.innerHTML = '';
+                for (let i = 1; i <= 5; i++) {
+                    const star = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+                    star.setAttribute("class", `star-icon ${i <= currentRating ? 'active' : ''}`);
+                    star.setAttribute("viewBox", "0 0 24 24");
+                    star.setAttribute("data-rating", i);
+                    star.innerHTML = '<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>';
+
+                    star.addEventListener('click', () => {
+                        currentRating = i;
+                        updateStars();
+                    });
+                    starContainer.appendChild(star);
+                }
+            }
+
+            function updateStars() {
+                const stars = starContainer.querySelectorAll('.star-icon');
+                stars.forEach(star => {
+                    const rating = parseInt(star.getAttribute('data-rating'));
+                    if (rating <= currentRating) {
+                        star.classList.add('active');
+                    } else {
+                        star.classList.remove('active');
+                    }
+                });
+            }
+
+            // Star Color Picker Logic
+            colorInput.addEventListener('input', (e) => {
+                const color = e.target.value;
+                document.documentElement.style.setProperty('--star-color', color);
+                colorShape.style.backgroundColor = color;
+            });
+
+            // Initialize Stars
+            renderStars();
+
+
+            // --- Contenteditable Logic (Existing & Rich Text) ---
+            const editables = document.querySelectorAll('[contenteditable="true"]');
+
+            editables.forEach(el => {
+                const placeholder = el.getAttribute('data-placeholder');
+                if (placeholder && el.innerText.trim() === placeholder) {
+                    el.classList.add('placeholder');
+                }
+
+                el.addEventListener('focus', function () {
+                    if (this.classList.contains('placeholder')) {
+                        this.innerText = '';
+                        this.classList.remove('placeholder');
+                    }
+                });
+
+                el.addEventListener('blur', function () {
+                    if (this.innerText.trim() === '') {
+                        const originalPlaceholder = this.getAttribute('data-placeholder');
+                        if (originalPlaceholder) {
+                            this.innerText = originalPlaceholder;
+                            this.classList.add('placeholder');
+                        }
+                    }
+                });
+
+                el.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter') {
+                        // Allow enter for quote box and review box and questions
+                        if (this.classList.contains('quote-box') ||
+                            this.parentElement.classList.contains('content-box') ||
+                            this.classList.contains('content-box')) {
+                            // Let regular behavior happen
+                        } else {
+                            // Block enter for single-line inputs like title/keywords
+                            e.preventDefault();
+                        }
+                    }
+                });
+            });
+        });
+
+        function downloadPDF() {
+            const element = document.getElementById('capture');
+            // Hide toolbars during capture to prevent artifacts
+            const toolbars = document.querySelectorAll('.rich-text-toolbar');
+            toolbars.forEach(t => t.style.visibility = 'hidden');
+
+            const opt = {
+                margin: 0,
+                filename: 'activity_sheet.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                // Restore toolbar visibility
+                toolbars.forEach(t => t.style.visibility = '');
+            });
+        }
+    </script>
+</body>
+
+</html>
